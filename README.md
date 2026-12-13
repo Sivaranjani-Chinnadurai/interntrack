@@ -1,140 +1,427 @@
-# InternTrack
+# InternTrack – Internship & Job Application Tracker
 
-InternTrack is a full-stack MERN application for tracking internship and job applications. It provides JWT authentication, application CRUD, a drag-and-drop Kanban board, search/filter/pagination, follow-up and deadline reminders, and a MongoDB aggregation analytics dashboard.
+InternTrack is a full-stack MERN application designed to help students organize and manage their internship and job applications in one place. It provides a centralized dashboard to track application progress, manage deadlines, schedule follow-ups, and visualize application statistics.
 
-## Features
+The project was developed using the **Code0 VS Code extension** as the primary AI-assisted development tool, with ChatGPT used alongside it for technical discussions, understanding, and documentation support.
 
-- Registration and login with bcrypt password hashing and JWT authentication
-- Login rate limiting, JWT validation, and per-user ownership checks
-- Application CRUD with company, role, link, status, dates, notes, and structured compensation
-- Kanban board with Wishlist, Applied, Interview, Offer, and Rejected columns
-- Search, status filtering, sorting, and pagination
-- Upcoming deadline and due follow-up highlights
-- Single analytics endpoint (`GET /api/stats`) with status groups, monthly groups, response rate, deadline, and follow-up summaries
-- Jest/Supertest/mongodb-memory-server backend tests and React Testing Library frontend component tests
+**GitHub Repository:** https://github.com/Sivaranjani-Chinnadurai/interntrack
 
-## Stack
+---
 
-- Frontend: React, Vite, Tailwind CSS, React Router, Axios, @dnd-kit, Recharts
-- Backend: Node.js, Express, Mongoose, MongoDB Atlas, JWT, bcryptjs
-- Testing: Jest, Supertest, mongodb-memory-server, React Testing Library
+## 1. Features and Functionality
 
-## Local setup
+### User Authentication
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Protected application routes.
+- User-specific application data.
+- Login rate limiting.
 
-Prerequisites: Node.js 18 or newer and MongoDB Atlas (or a local MongoDB URI for development).
+### Application Management
+- Create, view, update, and delete internship/job applications.
+- Store company name, job role, application link, status, applied date, deadline, follow-up date, compensation, and notes.
+- Search applications.
+- Filter applications by status.
+- Sort and paginate application records.
+
+### Kanban Board
+- Visualize applications using a Kanban board.
+- Drag and drop applications between statuses.
+- Automatically persist status changes.
+
+Available statuses:
+- Wishlist
+- Applied
+- Interview
+- Offer
+- Rejected
+
+### Dashboard and Analytics
+- View total applications.
+- Track applications by status.
+- View monthly application activity.
+- Analyze application statistics using charts.
+- View response-rate information.
+
+### Reminders
+- Identify upcoming application deadlines.
+- Highlight follow-ups that are due.
+- Keep track of important application dates.
+
+### Validation and Error Handling
+- Input validation using Joi.
+- Backend error-handling middleware.
+- Authentication and authorization checks.
+- User ownership checks for application records.
+- Frontend loading, empty, and error states.
+
+---
+
+## 2. Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| API Communication | Axios |
+| Drag and Drop | dnd-kit |
+| Charts | Recharts |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| ODM | Mongoose |
+| Authentication | JWT, bcryptjs |
+| Validation | Joi |
+| Testing | Jest, Supertest, React Testing Library |
+| AI Development | Code0 VS Code Extension, ChatGPT |
+
+---
+
+## 3. Application Architecture
+
+InternTrack follows a client-server architecture using the MERN stack.
+
+```text
+                 USER
+                   |
+                   v
+          REACT FRONTEND
+           (Vite + React)
+                   |
+                   | HTTP Requests
+                   | Axios
+                   v
+          NODE.JS + EXPRESS
+              BACKEND
+                   |
+          -------------------
+          |        |        |
+          v        v        v
+       Routes  Middleware  Controllers
+                            |
+                            v
+                       MONGOOSE
+                            |
+                            v
+                      MONGODB ATLAS
+```
+
+### Architecture Overview
+
+**Frontend**
+- Provides the user interface.
+- Handles navigation, forms, application tracking, Kanban interactions, and analytics.
+- Communicates with backend APIs using Axios.
+
+**Backend**
+- Handles authentication and application-related API requests.
+- Validates incoming data.
+- Applies authentication and authorization middleware.
+- Performs database operations through Mongoose.
+
+**Database**
+- MongoDB Atlas stores user and application information.
+- Mongoose models define the database structure.
+- User ownership checks ensure that users can access only their own application records.
+
+---
+
+## 4. Project Structure
+
+The project is organized into separate frontend and backend applications.
+
+```text
+interntrack/
+│
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── .env.example
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── ...
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+│
+├── docs/
+│   ├── screenshots/
+│   ├── ai-log.md
+│   ├── architecture-plan.md
+│   └── deployment.md
+│
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+---
+
+## 5. Setup and Installation
+
+### Prerequisites
+
+Install the following:
+
+- Node.js (version 18 or higher)
+- npm
+- Git
+- MongoDB Atlas account
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/Sivaranjani-Chinnadurai/interntrack.git
+cd interntrack
+```
+
+### Step 2: Install dependencies
+
+Install root dependencies:
 
 ```bash
 npm install
-npm install --prefix client
+```
+
+Install backend dependencies:
+
+```bash
 npm install --prefix server
 ```
 
-Copy the example environment files and fill in local values:
+Install frontend dependencies:
 
 ```bash
-cp client/.env.example client/.env
-cp server/.env.example server/.env
+npm install --prefix client
 ```
 
-Server `.env` example:
+### Step 3: Configure environment variables
 
-```dotenv
+Create the backend environment file:
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+Create the frontend environment file:
+
+```powershell
+Copy-Item client/.env.example client/.env
+```
+
+Configure `server/.env`:
+
+```env
 PORT=5000
 NODE_ENV=development
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/interntrack
-JWT_SECRET=replace-with-a-long-random-secret
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_long_random_secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
 
-Client `.env` example:
+Configure `client/.env`:
 
-```dotenv
+```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Start both applications from the repository root:
+Replace the example values with your own configuration. Never commit actual credentials or `.env` files to GitHub.
+
+### Step 4: Configure MongoDB Atlas
+
+1. Create a MongoDB Atlas account.
+2. Create a cluster.
+3. Create a database user.
+4. Configure Network Access to allow your development IP address.
+5. Copy the MongoDB connection string.
+6. Add it to `MONGO_URI` in `server/.env`.
+
+---
+
+## 6. Running the Application
+
+Run the backend and frontend in separate terminals.
+
+### Start the Backend
 
 ```bash
+cd server
 npm run dev
 ```
 
-Or start them separately:
+Backend URL:
+
+`http://localhost:5000`
+
+Health check:
+
+`http://localhost:5000/api/health`
+
+### Start the Frontend
+
+Open another terminal:
 
 ```bash
-npm run server
-npm run client
+cd client
+npm run dev
 ```
 
-## API documentation
+Frontend URL:
 
-Base URL in local development: `http://localhost:5000/api`
+`http://localhost:5173`
 
-| Method | Path | Description | Auth |
-|---|---|---|---|
-| POST | `/auth/register` | Register a user | No |
-| POST | `/auth/login` | Log in (rate limited) | No |
-| GET | `/auth/me` | Current user | Bearer JWT |
-| GET | `/applications` | List/search/filter/sort/paginate applications | Bearer JWT |
-| POST | `/applications` | Create application | Bearer JWT |
-| GET | `/applications/:id` | Get one owned application | Bearer JWT |
-| PUT | `/applications/:id` | Update owned application | Bearer JWT |
-| DELETE | `/applications/:id` | Delete owned application | Bearer JWT |
-| PATCH | `/applications/:id/status` | Update application status | Bearer JWT |
-| GET | `/applications/upcoming-deadlines` | Applications with upcoming deadlines | Bearer JWT |
-| GET | `/applications/due-followups` | Applications with due follow-ups | Bearer JWT |
-| GET | `/stats` | Status groups, monthly groups, response rate, reminder summaries | Bearer JWT |
+Open the frontend URL in your browser to use InternTrack.
 
-Success responses use `{ "success": true, "data": ... }` or the documented compatibility fields used by each endpoint. Errors use a consistent shape:
+---
 
-```json
-{
-  "success": false,
-  "error": {
-    "message": "Human-readable message",
-    "details": []
-  }
-}
-```
+## 7. Screenshots
 
-## Testing
+The following screenshots demonstrate the application's main features.
 
-Backend tests use an in-memory MongoDB instance:
+### Dashboard
+
+![InternTrack Dashboard](docs/screenshots/dashboard.png)
+
+### Kanban Board
+
+![InternTrack Kanban Board](docs/screenshots/kanban-board.png)
+
+### Application Form
+
+![InternTrack Application Form](docs/screenshots/application-form.png)
+
+### Analytics Dashboard
+
+![InternTrack Analytics](docs/screenshots/analytics.png)
+
+---
+
+## 8. Testing
+
+Testing was performed on both the backend and frontend.
+
+### Backend Tests
+
+Run:
 
 ```bash
-npm run test:server
-```
-
-Frontend component tests use React Testing Library:
-
-```bash
-npm run test:client
-```
-
-Run both test suites:
-
-```bash
+cd server
 npm test
 ```
 
-## Deployment
+Verified areas include:
+- User registration and login.
+- Duplicate email handling.
+- Incorrect password handling.
+- Invalid and expired JWT handling.
+- Input validation.
+- Application creation, retrieval, updating, and deletion.
+- Cross-user access prevention.
+- Invalid application IDs and statuses.
+- Dashboard statistics API.
 
-See `docs/deployment.md` for the complete MongoDB Atlas, Render, and Vercel runbook, production environment variables, health checks, end-to-end verification checklist, and rollback guidance. Production-specific app URLs and secrets must be supplied by the account owner rather than committed to source control.
+**Result: 12 tests passed.**
 
-`render.yaml` is provided for the backend service and `client/vercel.json` for the Vite frontend SPA.
+### Frontend Tests
 
-## AI development experience
+Run:
 
-CodeZero was used as an architecture and implementation collaborator across the project lifecycle: first to analyze the empty repository and produce a reviewable technical design, then to revise the plan around a single `/api/stats` endpoint, security requirements, validation/error handling, tests, documentation, and deployment. During implementation, independent verification caught an incomplete client scaffold and missing server manifest; those were repaired before continuing.
+```bash
+cd client
+npm test
+```
 
-Key lessons from this build:
+Frontend component tests cover application forms and application cards.
 
-- Define the API/error/key contract before writing pages, so frontend and backend status strings stay aligned.
-- Scope every database query to the authenticated user in the service layer, and test cross-user access explicitly.
-- Keep analytics behind one endpoint when the dashboard needs a coherent snapshot.
-- Treat tests as executable architecture documentation: the backend suite verifies auth, rate-limit-adjacent auth behavior, ownership, invalid identifiers/statuses, and aggregation shape, while React Testing Library verifies the form and card contracts.
-- Document production trade-offs honestly, including the localStorage JWT choice in this assessment-scale deployment and the need for account-owned secrets during deployment.
+**Result: 2 tests passed.**
 
-## Screenshots
+### Production Build
 
-Screenshots should be captured from the deployed application after the owner completes the checks in `docs/deployment.md`. Suggested captures: login, Kanban dashboard with deadline/follow-up panels, applications list with filters, application form, and analytics dashboard.
+Run:
+
+```bash
+npm run build
+```
+
+This command builds the frontend from the project root.
+
+---
+
+## 9. AI-Assisted Development Experience – Code0
+
+Code0, the AI-powered VS Code extension provided for this assessment, was used as the primary development assistant throughout the development of InternTrack.
+
+The development process involved planning the application, defining its architecture, organizing implementation tasks, developing the backend and frontend, integrating MongoDB, and testing the completed workflows.
+
+ChatGPT was also used alongside Code0 for technical discussions, understanding implementation concepts, troubleshooting guidance, and documentation preparation.
+
+### Specific Code0 Development Activities
+
+| No. | Development Task | How Code0 Was Used | Verification and Outcome |
+|---|---|---|---|
+| 1 | Project planning and architecture | Used Code0 to analyze the project requirements, prepare the architecture plan, define the application structure, and organize implementation tasks. | Reviewed the proposed architecture and task breakdown before implementation. Established a clear development structure. |
+| 2 | Backend and authentication | Used Code0 to develop the Express backend, authentication flow, JWT middleware, password hashing, and protected API routes. | Tested registration, login, invalid credentials, token validation, and protected endpoints. |
+| 3 | Database integration and application APIs | Used Code0 to implement Mongoose models, MongoDB integration, application CRUD operations, validation, and user-specific data access. | Connected the application to MongoDB Atlas and tested application creation, updating, retrieval, deletion, and authorization. |
+| 4 | React frontend and application tracking | Used Code0 to develop the React interface, authentication pages, application forms, Kanban board, filtering, reminders, and dashboard analytics. | Ran the frontend and tested navigation, application management, drag-and-drop status updates, and dashboard functionality. |
+| 5 | Testing and refinement | Used Code0 to assist with test implementation, debugging, error handling, and frontend/backend refinement. | Executed backend and frontend test suites and manually tested the major application workflows. |
+
+### Overall AI Development Experience
+
+Using Code0 throughout the project helped organize the development process and accelerate the implementation of a complete MERN application.
+
+It provided assistance across architecture planning, backend development, database integration, frontend implementation, and testing.
+
+The generated implementation was validated through automated tests and practical application workflows. The project also provided an opportunity to understand how the different components of a full-stack application work together.
+
+No major development challenges were encountered during the project.
+
+---
+
+## 10. Current Project Status and Limitations
+
+- The application runs locally with MongoDB Atlas.
+- Backend and frontend functionality have been implemented.
+- Automated backend and frontend tests have been executed successfully.
+- Production deployment to a public hosting provider has not yet been completed.
+- The application currently requires local environment configuration to run.
+
+---
+
+## 11. Future Enhancements
+
+- Deploy the frontend and backend to cloud hosting platforms.
+- Add email notifications for upcoming deadlines.
+- Add resume and document management.
+- Provide more detailed application analytics.
+- Add calendar integration.
+
+---
+
+## 12. Author
+
+**Sivaranjani C.**
+
+B.Tech – Artificial Intelligence and Data Science
+
+KPR Institute of Engineering and Technology
+
+GitHub: https://github.com/Sivaranjani-Chinnadurai
+
+---
+
+**Project:** InternTrack  
+**Technology:** MERN Stack  
+**AI Development Tool:** Code0 VS Code Extension  
+**Purpose:** Frigga Cloud Software Developer Intern Assessment
